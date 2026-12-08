@@ -1,7 +1,7 @@
 import streamlit as st
 from pathlib import Path
-import base64
 import html
+from urllib.parse import quote
 
 # ============================================================
 # PERSONAL PORTFOLIO CONFIGURATION
@@ -146,8 +146,8 @@ THEMES = {
         "btn_hover_border": "#4f46e5",
         "code_bg": "rgba(109,74,255,.11)",
         "code_text": "#4c1d95",
-        "toggle_track": "#cbd5e1",
-        "toggle_border": "#64748b",
+        "toggle_track": "#94a3b8",
+        "toggle_border": "#475569",
         "toggle_thumb": "#ffffff",
         "dialog_bg": "#ffffff",
         "dialog_shadow": "0 24px 70px rgba(15,23,42,.18)",
@@ -261,16 +261,33 @@ div[data-testid="stCheckbox"], div[data-testid="stToggle"] {{
     display: flex;
     justify-content: flex-end;
 }}
-div[data-testid="stCheckbox"] label[data-baseweb="checkbox"] > div:first-of-type,
-div[data-testid="stToggle"] label[data-baseweb="checkbox"] > div:first-of-type {{
+div[data-testid="stCheckbox"] label[data-baseweb="checkbox"],
+div[data-testid="stToggle"] label[data-baseweb="checkbox"] {{
+    background: {theme['metric_bg']} !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 999px !important;
+    padding: 6px 14px !important;
+    box-shadow: {theme['panel_shadow']};
+}}
+div[data-testid="stCheckbox"] label[data-baseweb="checkbox"] > div:first-of-type:not(:has(p)),
+div[data-testid="stToggle"] label[data-baseweb="checkbox"] > div:first-of-type:not(:has(p)),
+label[data-baseweb="checkbox"] > div:has(> div):not(:has(p)) {{
+    background: {theme['toggle_track']} !important;
     background-color: {theme['toggle_track']} !important;
     border: 1.5px solid {theme['toggle_border']} !important;
-    box-shadow: inset 0 1px 2px rgba(0,0,0,.14);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,.18) !important;
 }}
-div[data-testid="stCheckbox"] label[data-baseweb="checkbox"] > div:first-of-type > div,
-div[data-testid="stToggle"] label[data-baseweb="checkbox"] > div:first-of-type > div {{
+div[data-testid="stCheckbox"] label[data-baseweb="checkbox"] > div:first-of-type:not(:has(p)) > div,
+div[data-testid="stToggle"] label[data-baseweb="checkbox"] > div:first-of-type:not(:has(p)) > div,
+label[data-baseweb="checkbox"] > div:has(> div):not(:has(p)) > div {{
+    background: {theme['toggle_thumb']} !important;
     background-color: {theme['toggle_thumb']} !important;
-    box-shadow: 0 1px 4px rgba(15,23,42,.35) !important;
+    box-shadow: 0 1px 4px rgba(15,23,42,.38) !important;
+}}
+label[data-baseweb="checkbox"] > div:has(p) {{
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
 }}
 div[data-testid="stCheckbox"] label p, div[data-testid="stToggle"] label p {{
     color: var(--text) !important;
@@ -338,7 +355,7 @@ div[data-testid="stCaptionContainer"] p {{ color: var(--muted-2) !important; }}
     border-bottom: 1px solid var(--line);
     margin: .35rem 0 .85rem 0;
 }}
-div.stButton > button, div.stDownloadButton > button, div[data-testid="stFormSubmitButton"] > button {{
+div.stButton > button, div.stDownloadButton > button, div[data-testid="stFormSubmitButton"] > button, div[data-testid="stLinkButton"] a {{
     border: 1px solid {theme['btn_border']};
     border-radius: 12px;
     background: {theme['btn_bg']};
@@ -348,11 +365,11 @@ div.stButton > button, div.stDownloadButton > button, div[data-testid="stFormSub
     padding: .62rem 1.15rem;
     transition: .2s ease;
 }}
-div.stButton > button:hover, div.stDownloadButton > button:hover, div[data-testid="stFormSubmitButton"] > button:hover {{
+div.stButton > button:hover, div.stDownloadButton > button:hover, div[data-testid="stFormSubmitButton"] > button:hover, div[data-testid="stLinkButton"] a:hover {{
     border-color: {theme['btn_hover_border']}; transform: translateY(-2px);
     color: #ffffff !important;
 }}
-div.stButton > button p, div.stDownloadButton > button p, div[data-testid="stFormSubmitButton"] > button p {{
+div.stButton > button p, div.stDownloadButton > button p, div[data-testid="stFormSubmitButton"] > button p, div[data-testid="stLinkButton"] a p {{
     color: #ffffff !important;
     white-space: nowrap !important;
 }}
@@ -382,7 +399,7 @@ div.stDownloadButton > button {{
     to {{ opacity: 1; transform: scale(1) translateY(0); }}
 }}
 @keyframes scrollReveal {{
-    from {{ opacity: 0.25; transform: translateY(28px) scale(0.98); }}
+    from {{ opacity: 0.45; transform: translateY(18px) scale(0.99); }}
     to {{ opacity: 1; transform: translateY(0) scale(1); }}
 }}
 .hero {{
@@ -472,28 +489,34 @@ a.cta-link-btn:hover {{
     align-items: stretch !important;
 }}
 [data-testid="stColumn"]:has([class*="st-key-project_card_wrap_"]),
+[data-testid="stColumn"]:has([class*="st-key-cert_card_wrap_"]) {{
+    display: flex !important;
+    flex-direction: column !important;
+}}
 [data-testid="stColumn"]:has([class*="st-key-project_card_wrap_"]) > div,
 [class*="st-key-project_card_wrap_"],
 [class*="st-key-project_card_wrap_"] > div[data-testid="stVerticalBlock"],
 [class*="st-key-project_card_wrap_"] [data-testid="stMarkdown"],
 [class*="st-key-project_card_wrap_"] [data-testid="stMarkdownContainer"],
-[data-testid="stColumn"]:has([class*="st-key-cert_card_wrap_"]),
 [data-testid="stColumn"]:has([class*="st-key-cert_card_wrap_"]) > div,
 [class*="st-key-cert_card_wrap_"],
 [class*="st-key-cert_card_wrap_"] > div[data-testid="stVerticalBlock"],
 [class*="st-key-cert_card_wrap_"] [data-testid="stMarkdown"],
 [class*="st-key-cert_card_wrap_"] [data-testid="stMarkdownContainer"] {{
     height: 100% !important;
+    width: 100% !important;
     display: flex !important;
     flex-direction: column !important;
     flex: 1 1 auto !important;
 }}
 [class*="st-key-project_card_wrap_"],
-[class*="st-key-project_card_wrap_"] [data-testid="stVerticalBlock"],
-[class*="st-key-cert_card_wrap_"],
-[class*="st-key-cert_card_wrap_"] [data-testid="stVerticalBlock"] {{
+[class*="st-key-cert_card_wrap_"] {{
     position: relative !important;
     animation: fadeUp .6s cubic-bezier(.16,1,.3,1) both;
+}}
+[class*="st-key-project_card_wrap_"] [data-testid="stVerticalBlock"],
+[class*="st-key-cert_card_wrap_"] [data-testid="stVerticalBlock"] {{
+    position: relative !important;
 }}
 [class*="st-key-open_project_"],
 [class*="st-key-open_cert_"] {{
@@ -627,12 +650,16 @@ a.cta-link-btn:hover {{
 [data-testid="stHorizontalBlock"]:has(.metric) {{
     align-items: stretch !important;
 }}
-[data-testid="stColumn"]:has(.metric),
+[data-testid="stColumn"]:has(.metric) {{
+    display: flex !important;
+    flex-direction: column !important;
+}}
 [data-testid="stColumn"]:has(.metric) > div,
 [data-testid="stColumn"]:has(.metric) [data-testid="stVerticalBlock"],
 [data-testid="stColumn"]:has(.metric) [data-testid="stMarkdown"],
 [data-testid="stColumn"]:has(.metric) [data-testid="stMarkdownContainer"] {{
     height: 100% !important;
+    width: 100% !important;
     display: flex !important;
     flex-direction: column !important;
     flex: 1 1 auto !important;
@@ -669,9 +696,13 @@ a.cta-link-btn:hover {{
     box-shadow: {theme['avatar_shadow']} !important;
     object-fit: cover;
 }}
+[data-testid="stDialog"] > div {{
+    justify-content: center !important;
+}}
 [data-testid="stDialog"] [role="dialog"] {{
-    width: min(1100px, 95vw) !important;
-    max-width: 95vw !important;
+    width: min(1060px, 92vw) !important;
+    max-width: 92vw !important;
+    margin: 1.25rem auto !important;
     background: {theme['dialog_bg']} !important;
     border: 1px solid var(--line) !important;
     border-radius: 22px !important;
@@ -890,7 +921,7 @@ div[data-testid="stForm"] {{
     .panel, [class*="st-key-project_card_wrap_"], [class*="st-key-cert_card_wrap_"] {{
         animation: scrollReveal linear both;
         animation-timeline: view();
-        animation-range: entry 0% cover 24%;
+        animation-range: entry 0% cover 18%;
     }}
 }}
 </style>
@@ -1510,13 +1541,21 @@ st.markdown("""
 st.markdown('<div id="contact"></div>', unsafe_allow_html=True)
 st.write("")
 section_heading("LET'S CONNECT", "Have a project in mind?", "I'm open to meaningful conversations, collaboration, and learning opportunities.")
+def gmail_compose_url(to_email, subject, body):
+    return (
+        "https://mail.google.com/mail/?view=cm&fs=1"
+        f"&to={quote(to_email)}&su={quote(subject)}&body={quote(body)}"
+    )
+
+direct_gmail = gmail_compose_url(EMAIL, "Portfolio Enquiry", "Hi Rishu,\n\nI saw your portfolio and would like to connect.")
+
 ct1, ct2 = st.columns([1, 1], gap="large")
 with ct1:
     st.markdown(f"""
     <div class="panel">
       <h3>Get in touch</h3>
       <p>Feel free to reach out for opportunities, collaborations, or a conversation about data and AI.</p>
-      <p>✉ <a href="mailto:{html.escape(EMAIL)}">{html.escape(EMAIL)}</a></p>
+      <p>✉ <a href="mailto:{html.escape(EMAIL)}">{html.escape(EMAIL)}</a> · <a href="{html.escape(direct_gmail)}" target="_blank">Message via Gmail ↗</a></p>
       <p>☎ <a href="tel:{PHONE}">{PHONE}</a></p>
       <p>⌖ {LOCATION}</p>
       <p>LinkedIn: <a href="{html.escape(LINKEDIN_URL)}" target="_blank">Rishu Raja ↗</a></p>
@@ -1524,19 +1563,28 @@ with ct1:
     """, unsafe_allow_html=True)
 with ct2:
     with st.form("contact_form"):
-        st.markdown("#### Send a message")
-        visitor_name = st.text_input("Your name")
-        visitor_email = st.text_input("Your email")
-        message = st.text_area("Message", height=120)
-        submitted = st.form_submit_button("Prepare email ↗", use_container_width=True)
-        if submitted:
-            if not visitor_name.strip() or not visitor_email.strip() or not message.strip():
-                st.warning("Please complete all three fields.")
-            else:
-                subject = f"Portfolio enquiry from {visitor_name.strip()}"
-                body = f"Name: {visitor_name.strip()}%0AEmail: {visitor_email.strip()}%0A%0A{message.strip()}"
-                st.markdown(f'[Click here to open your email app](mailto:{html.escape(EMAIL)}?subject={subject.replace(" ", "%20")}&body={body.replace(" ", "%20")})')
-                st.info("Your email app will open with the message prepared. This form does not send or store messages.")
+        st.markdown("#### Send a message via Gmail")
+        visitor_name = st.text_input("Your name", placeholder="e.g. Ananya Sharma")
+        visitor_email = st.text_input("Your email", placeholder="you@gmail.com")
+        message = st.text_area("Message", height=120, placeholder="Write your message here...")
+        submitted = st.form_submit_button("Prepare Gmail Message ↗", use_container_width=True)
+
+    if submitted:
+        name_val = visitor_name.strip()
+        email_val = visitor_email.strip()
+        msg_val = message.strip()
+        if not name_val or not email_val or not msg_val:
+            st.warning("Please fill in your name, email, and message.")
+        elif "@" not in email_val or "." not in email_val.split("@")[-1]:
+            st.warning("Please enter a valid email address.")
+        else:
+            subject = f"Portfolio enquiry from {name_val}"
+            body = f"Name: {name_val}\nEmail: {email_val}\n\n{msg_val}"
+            gmail_url = gmail_compose_url(EMAIL, subject, body)
+            mailto_url = f"mailto:{EMAIL}?subject={quote(subject)}&body={quote(body)}"
+            st.success("Your message is ready! Click below to open Gmail and send it.")
+            st.link_button("Open Gmail & Send ↗", gmail_url, use_container_width=True)
+            st.markdown(f'<p style="font-size:.86rem;margin-top:.4rem">Using another email app? <a href="{html.escape(mailto_url)}">Open default mail app ↗</a></p>', unsafe_allow_html=True)
 
 st.markdown("""
 <div class="footer">
